@@ -10,7 +10,7 @@ Slack Biz+ 플랜 관리자화면의 각 항목에 대한 상세 설명입니다
       <p style="margin: 0; font-size: 16px; color: #666;">워크스페이스의 원활한 이용을 위해 초기 세팅이 필요합니다.</p>
     </div>
  </div>
-  <a href="#setupguide" style="white-space: nowrap; background-color: #8E44AD; color: #ffffff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; transition: background 0.2s;">
+  <a href="#/pages/guide/setupguide" style="white-space: nowrap; background-color: #8E44AD; color: #ffffff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; transition: background 0.2s;">
     설정하러 가기 →
   </a>
 </div>
@@ -32,7 +32,7 @@ Slack Biz+ 플랜 관리자화면의 각 항목에 대한 상세 설명입니다
     </div>
     <strong style="display: block; font-size: 19px; color: #2D3436; margin-bottom: 10px; letter-spacing: -0.5px;">참고 링크</strong>
     <p style="margin: 0; font-size: 15px; color: #636E72; line-height: 1.6; margin-bottom: 24px;">Slack의 모든 기능을<br>100% 활용하는 방법을 알아보세요.</p>
-    <a href="#helpcenter" style="display: inline-block; color: #2980B9; text-decoration: none; font-weight: 700; font-size: 14px; border-bottom: 2px solid #E1F5FE;">링크 바로가기 →</a>
+    <a href="#/pages/guide/helpcenter" style="display: inline-block; color: #2980B9; text-decoration: none; font-weight: 700; font-size: 14px; border-bottom: 2px solid #E1F5FE;">링크 바로가기 →</a>
   </div>
 </div>
 <img src="asset/image/OS_Slack.png" 
