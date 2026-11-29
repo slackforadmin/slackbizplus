@@ -55,8 +55,8 @@
 
 <!-- ============================================================ -->
 <!-- 관리자 세션 영상 및 자료 섹션                                 -->
-<!-- 파일 준비 후: 아래 video의 src, a의 href 경로만 실제 파일명으로 교체하고 -->
-<!-- "준비 중" 안내 div를 삭제하면 바로 노출됩니다.                  -->
+<!-- 파일 준비 후: 아래 video/a 주석(<!-- -->)을 해제하고 src·href 경로를 -->
+<!-- 실제 파일명으로 교체한 뒤, "준비 중" placeholder div를 삭제하세요.   -->
 <!-- ============================================================ -->
 <div id="admin-session-section" style="border: 2px solid #e1e4e8; padding: 28px; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 30px;">
   <h2 style="margin: 0 0 8px 0; color: #1a1f23; border-left: 4px solid #7E57C2; padding-left: 15px;">🎬 관리자 세션 영상 및 자료</h2>
@@ -98,10 +98,6 @@
       <div style="margin-top: 10px; font-size: 13px; color: #a99cc9; font-weight: 700; letter-spacing: -0.5px;">자료 준비 중</div>
     </div>
 
-  </div>
-
-  <div style="background-color: #F3E5F5; border-left: 5px solid #8E44AD; padding: 15px; margin: 20px 0 0 0; border-radius: 4px;">
-    <span style="color: #6A1B9A; font-weight: bold;">:pushpin: 영상 파일은 <code>asset/videos/</code>, 문서 파일은 <code>asset/pdf/</code> 폴더에 올린 뒤, 위 영역의 주석 처리된 코드를 활성화하고 경로를 맞춰주세요. (영상이 50MB를 초과하면 GitHub Releases에 업로드 후 해당 링크를 <code>src</code>에 넣으세요.)</span>
   </div>
 </div>
 
