@@ -53,25 +53,21 @@
   </div>
 </div>
 
-<!-- ============================================================ -->
-<!-- 관리자 세션 영상 및 자료 섹션                                 -->
-<!-- 파일 준비 후: 아래 video/a 주석(<!-- -->)을 해제하고 src·href 경로를 -->
-<!-- 실제 파일명으로 교체한 뒤, "준비 중" placeholder div를 삭제하세요.   -->
-<!-- ============================================================ -->
+<!-- =================================================================== -->
+<!-- [숨김] 관리자 세션 영상 및 자료 섹션                                  -->
+<!-- 요청으로 일단 페이지에서 숨겨둔 상태입니다.                            -->
+<!-- 다시 노출하려면: 바로 아래 줄의 여는 주석과 맨 끝의 닫는 주석을 지워  -->
+<!-- 그 사이 HTML을 살리면 됩니다. (내부 video/a 는 placeholder 상태)     -->
+<!-- =================================================================== -->
+<!--
 <div id="admin-session-section" style="border: 2px solid #e1e4e8; padding: 28px; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 30px;">
   <h2 style="margin: 0 0 8px 0; color: #1a1f23; border-left: 4px solid #7E57C2; padding-left: 15px;">🎬 관리자 세션 영상 및 자료</h2>
   <p style="color: #586069; font-size: 0.95em; padding-left: 19px; margin: 0 0 20px 0;">관리자 온보딩 세션 녹화 영상과 관련 문서를 확인하실 수 있습니다.</p>
 
   <div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 30px; flex-wrap: wrap;">
 
-    <!-- 영상 -->
     <div style="flex-shrink: 0;">
       <div style="margin-bottom: 8px; font-weight: 600; color: #444; font-size: 14px;">✔️ 관리자 세션 영상</div>
-      <!-- 파일 준비 후 아래 주석을 해제하고 src를 실제 파일 경로로 교체하세요
-      <video width="480" controls style="border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); border: 1px solid #e1e4e8; display: block;">
-        <source src="asset/videos/admin_session.mp4" type="video/mp4">
-      </video>
-      -->
       <div style="width: 480px; max-width: 100%; height: 270px; border-radius: 8px; border: 1px dashed #c4b5e0; background: #faf8fd; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8e7cc3; font-size: 14px; gap: 6px;">
         <div style="font-size: 32px;">🎥</div>
         <div style="font-weight: 600;">영상 준비 중</div>
@@ -79,27 +75,15 @@
       </div>
     </div>
 
-    <!-- 문서 다운로드 -->
     <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 20px;">
       <div style="margin-bottom: 8px; font-weight: 600; color: #444; font-size: 14px;">✔️ 관리자 세션 자료</div>
-      <!-- 파일 준비 후 아래 주석을 해제하고 href를 실제 파일 경로로 교체하세요
-      <a href="asset/pdf/admin_session.pdf"
-         download="admin_session.pdf"
-         target="_blank"
-         title="관리자 세션 자료 다운로드"
-         style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; background-color: #f0f3f6; border: 2.5px solid #7E57C2; border-radius: 50%; transition: all 0.2s ease-in-out; text-decoration: none; box-shadow: 0 4px 12px rgba(126,87,194,0.15); flex-shrink: 0;"
-         onmouseover="this.style.backgroundColor='#7E57C2'; this.style.transform='scale(1.1)';"
-         onmouseout="this.style.backgroundColor='#f0f3f6'; this.style.transform='scale(1)';">
-        <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" alt="자료 다운로드" style="width: 36px; height: auto; display: block;">
-      </a>
-      <div style="margin-top: 10px; font-size: 13px; color: #7E57C2; font-weight: 700; letter-spacing: -0.5px;">관리자 세션 자료 다운로드</div>
-      -->
       <div style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; background-color: #faf8fd; border: 2.5px dashed #c4b5e0; border-radius: 50%; color: #8e7cc3; font-size: 28px;">📄</div>
       <div style="margin-top: 10px; font-size: 13px; color: #a99cc9; font-weight: 700; letter-spacing: -0.5px;">자료 준비 중</div>
     </div>
 
   </div>
 </div>
+-->
 
 <hr style="border: 0; height: 1px; background: #e1e4e8; margin: 40px 0;">
 
