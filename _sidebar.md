@@ -51,6 +51,8 @@
   * [청구](billing.md)
   * [지원 중단](deprecation.md)
   * [이 워크스페이스 정보](workspacesetting.md)
+
+* [**사용자 세션**](usersession.md)
  
 * [**가이드 및 참고 링크**](videoguide.md)
 
