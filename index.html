@@ -132,6 +132,77 @@
         depth: 6
       },
       plugins: [
+        // 검색 결과 표시 정제
+        // 페이지가 대부분 인라인 HTML(<div style="...">)로 작성돼 있어,
+        // 기본 검색 플러그인의 결과 스니펫에 HTML 소스코드가 그대로 노출됩니다.
+        // 렌더링/검색 인덱스는 전혀 건드리지 않고, 결과 패널(.results-panel)에
+        // 표시된 제목·본문 스니펫에서만 태그를 순수 텍스트로 바꿔줍니다.
+        // 검색어 하이라이트(<em class="search-keyword">)는 보존합니다.
+        function sanitizeSearchResults(hook) {
+          var HILITE = '\u0001';        // 하이라이트 자리표시자 (본문에 없을 문자)
+          var HILITE_END = '\u0002';
+
+          function stripTags(s) {
+            return s
+              .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+              .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+              .replace(/<!--[\s\S]*?-->/g, ' ')
+              .replace(/<[^>]+>/g, ' ')
+              // 스니펫이 태그 중간에서 잘릴 수 있음: 닫히지 않은 꼬리/머리 조각 제거.
+              // 예: "...관리할 수 있습니다. <img width=\"" (뒤가 잘려 닫는 > 없음)
+              .replace(/<[a-zA-Z\/][^<>]*$/g, ' ')   // 끝에서 잘린, 닫히지 않은 여는 태그
+              // 앞에서 잘린 태그 꼬리(여는 < 없이 속성 뒤 >로 끝남). 자연스러운
+              // "A > B" 텍스트를 지우지 않도록, > 이전에 = 나 따옴표가 있을 때만 제거.
+              .replace(/^[^<>]*["'=][^<>]*>/g, ' ');
+          }
+
+          function cleanSnippet(el) {
+            if (!el || el.getAttribute('data-sanitized') === '1') return;
+            var html = el.innerHTML;
+            // 실제 태그도, 이스케이프된 소스(&lt;div&gt;)도 없으면 건너뜀
+            if (html.indexOf('<') === -1 && html.indexOf('&lt;') === -1) {
+              el.setAttribute('data-sanitized', '1');
+              return;
+            }
+            // 1) 검색어 하이라이트 태그를 자리표시자로 보존
+            html = html
+              .replace(/<em class="search-keyword">/gi, HILITE)
+              .replace(/<\/em>/gi, HILITE_END);
+            // 2) 실제 태그 제거
+            html = stripTags(html);
+            // 3) 남은 텍스트를 실제 문자로 디코드 (이스케이프된 &lt;div style=...&gt; 등 포함)
+            var dec = document.createElement('textarea');
+            dec.innerHTML = html;
+            var text = dec.value;
+            // 4) 디코드로 드러난 태그를 다시 제거
+            text = stripTags(text).replace(/\s+/g, ' ').trim();
+            // 5) 표시용으로 재이스케이프한 뒤, 보존했던 하이라이트만 복원
+            var tmp = document.createElement('div');
+            tmp.textContent = text;
+            var safe = tmp.innerHTML
+              .split(HILITE).join('<em class="search-keyword">')
+              .split(HILITE_END).join('</em>');
+            el.innerHTML = safe;
+            el.setAttribute('data-sanitized', '1');
+          }
+
+          function sanitizePanel(panel) {
+            if (!panel) return;
+            var nodes = panel.querySelectorAll('.matching-post h2, .matching-post p');
+            for (var i = 0; i < nodes.length; i++) cleanSnippet(nodes[i]);
+          }
+
+          hook.ready(function () {
+            var panel = document.querySelector('.results-panel');
+            if (!panel) return;
+            sanitizePanel(panel);
+            // 검색할 때마다 결과가 다시 그려지므로 변경을 감지해 정제
+            try {
+              var mo = new MutationObserver(function () { sanitizePanel(panel); });
+              mo.observe(panel, { childList: true, subtree: true });
+            } catch (e) { /* 구형 브라우저 폴백: 최소 1회 정제 */ }
+          });
+        },
         function(hook) {
           hook.ready(function() {
             var header = document.querySelector('.sidebar > h1');
