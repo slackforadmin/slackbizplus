@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cohort & Expert Coaching</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: #24292e;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 2px 2px 28px; }
+
+  a { color: inherit; }
+
+  /* 섹션 라벨 */
+  .section-label {
+    display: flex; align-items: center; gap: 8px;
+    margin: 30px 0 16px;
+  }
+  .section-label:first-child { margin-top: 4px; }
+  .section-label .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .section-label h2 {
+    margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
+    text-transform: uppercase; color: #57606a;
+  }
+  .section-desc { font-size: 13.5px; color: #57606a; margin: 0 0 16px; line-height: 1.65; }
+  .section-desc a { color: #7E57C2; font-weight: 600; text-decoration: none; }
+  .section-desc a:hover { text-decoration: underline; }
+
+  /* 프로그램 비교 2열 */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+  @media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+  .card {
+    border: 1px solid #e1e4e8; border-radius: 12px; background: #fff;
+    padding: 20px; display: flex; flex-direction: column;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 3px; }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-icon svg { width: 20px; height: 20px; }
+  .card-title { font-size: 17px; font-weight: 800; color: #24292e; }
+  .card-tag { font-size: 13px; font-weight: 700; margin: 0 0 14px; }
+  .card ul { list-style: none; padding: 0; margin: 0 0 0; flex: 1; }
+  .card li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13.5px; color: #57606a; line-height: 1.6; margin-bottom: 10px;
+  }
+  .card li svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+  .card li strong { color: #24292e; }
+  .btn {
+    margin-top: 18px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 7px; padding: 11px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; text-decoration: none; color: #fff;
+    transition: filter 0.15s;
+  }
+  .btn:hover { filter: brightness(0.93); }
+  .btn svg { width: 15px; height: 15px; }
+
+  /* 일정표 */
+  .table-wrap { border: 1px solid #e1e4e8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: #fafbfc; border-bottom: 1px solid #e1e4e8; text-align: left; }
+  th { padding: 12px 16px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #57606a; white-space: nowrap; }
+  td { padding: 12px 16px; border-bottom: 1px solid #f1f3f5; color: #3c434a; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  .wk { font-weight: 700; color: #24292e; white-space: nowrap; }
+  td.session-cell { width: 100%; }
+  .plan-badge {
+    display: inline-flex; align-items: center; font-size: 11px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; margin-right: 8px; flex-shrink: 0;
+  }
+  .caption { font-size: 12px; color: #8c959f; margin: 0 0 4px; line-height: 1.6; }
+
+  /* Expert Coaching 세션 카탈로그 */
+  .catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 10px; }
+  @media (max-width: 760px) { .catalog { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .catalog { grid-template-columns: 1fr; } }
+  .scard {
+    border: 1px solid #e1e4e8; border-radius: 12px; background: #fff;
+    padding: 18px; display: flex; flex-direction: column;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04); transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .scard:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.07); border-color: #d0d7de; }
+  .scard-top { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .scard-top svg { width: 16px; height: 16px; }
+  .scard-top span { font-size: 12px; font-weight: 600; color: #8c959f; }
+  .scard h4 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: #24292e; line-height: 1.4; }
+  .scard p { margin: 0; font-size: 12.5px; color: #6a737d; line-height: 1.6; flex: 1; }
+  .scard a.apply {
+    margin-top: 16px; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13.5px; font-weight: 700; color: #007a5a; text-decoration: none;
+  }
+  .scard a.apply:hover { text-decoration: underline; }
+  .scard a.apply svg { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 프로그램 비교 -->
+  <div class="section-label"><span class="dot" style="background:#7E57C2"></span><h2>어떤 지원이 필요하신가요?</h2></div>
+  <div class="compare">
+    <!-- Cohort -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-icon" style="background:rgba(126,87,194,0.12)">
+          <svg style="color:#7E57C2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </span>
+        <span class="card-title">Cohort</span>
+      </div>
+      <p class="card-tag" style="color:#7E57C2">Slack 론치 시리즈 · 그룹 관리자 세션</p>
+      <ul>
+        <li><svg style="color:#7E57C2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>여러 고객이 함께 참여하는 <strong>그룹 세션</strong></span></li>
+        <li><svg style="color:#7E57C2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span><strong>관리자 세션</strong> 중심으로 운영 · 월 2회</span></li>
+        <li><svg style="color:#7E57C2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Ent+ · Biz+ 관리자 세션, 마이그레이션 사전작업 가이드 제공</span></li>
+      </ul>
+      <a class="btn" style="background:#7E57C2" href="https://trailheadacademy.salesforce.com/all-offerings#f-products=Slack&f-deliveryLang=ko" target="_blank" rel="noopener noreferrer">
+        Cohort 신청
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+    </div>
+    <!-- Expert Coaching -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-icon" style="background:rgba(0,122,90,0.12)">
+          <svg style="color:#007a5a" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        </span>
+        <span class="card-title">Expert Coaching</span>
+      </div>
+      <p class="card-tag" style="color:#007a5a">ExC 전문가 코칭 · 맞춤형 지원</p>
+      <ul>
+        <li><svg style="color:#007a5a" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>주제별 전문가의 <strong>1:1 맞춤 코칭</strong></span></li>
+        <li><svg style="color:#007a5a" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>개별 니즈에 맞춰 주제·일정 선택</span></li>
+        <li><svg style="color:#007a5a" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>카탈로그에서 원하는 세션을 직접 신청</span></li>
+      </ul>
+      <a class="btn" style="background:#007a5a" href="https://help.salesforce.com/s/accelerators?product=Slack&pageNumber=1&stage=All_Stages&catalog=All_Catalogs&cardLanguage=Korean" target="_blank" rel="noopener noreferrer">
+        Expert Coaching 신청
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Cohort 월간 운영 일정 -->
+  <div class="section-label"><span class="dot" style="background:#7E57C2"></span><h2>Cohort 월간 운영 일정</h2></div>
+  <p class="section-desc">이 일정에서 <strong>Biz+ 관리자 세션</strong>을 신청해주세요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>주차</th><th>요일</th><th>세션</th></tr>
+      </thead>
+      <tbody id="scheduleBody"></tbody>
+    </table>
+  </div>
+  <p class="caption">세션은 2주 주기로 반복되며, 정확한 날짜와 신청은 Trailhead Academy 카탈로그에서 확인하세요.</p>
+
+  <!-- Expert Coaching 세션 카탈로그 -->
+  <div class="section-label"><span class="dot" style="background:#007a5a"></span><h2>Expert Coaching 세션 카탈로그</h2></div>
+  <p class="section-desc">
+    Expert Coaching에서 신청할 수 있는 Slack 전문가 코칭 세션입니다. 필요한 주제를 선택해
+    <a href="https://help.salesforce.com/s/accelerators?product=Slack&pageNumber=1&stage=All_Stages&catalog=All_Catalogs&cardLanguage=Korean" target="_blank" rel="noopener noreferrer">Expert Coaching 카탈로그</a>에서 신청하세요.
+  </p>
+  <div class="catalog" id="catalog"></div>
+  <p class="caption">세션 구성과 제공 언어는 변경될 수 있으며, 최신 목록과 신청은 Expert Coaching 카탈로그에서 확인하세요.</p>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SCHEDULE = [
+    { week: "1주차", day: "수", session: "Ent+ 마이그레이션 사전작업 가이드", plan: "ent" },
+    { week: "2주차", day: "화", session: "Ent+ 관리자 세션", plan: "ent" },
+    { week: "2주차", day: "목", session: "Biz+ 관리자 세션", plan: "biz" },
+    { week: "3주차", day: "수", session: "Ent+ 마이그레이션 사전작업 가이드", plan: "ent" },
+    { week: "4주차", day: "화", session: "Ent+ 관리자 세션", plan: "ent" },
+    { week: "4주차", day: "목", session: "Biz+ 관리자 세션", plan: "biz" }
+  ];
+
+  var SESSIONS = [
+    { title: "Slack: 관리자 기본 사항", desc: "관리자 대시보드, 보안 제어, 채널 및 앱 관리, 분석, 데이터 보존 기능을 통해 Slack 워크스페이스를 자신 있게 관리하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009daDCAQ&language=en_US" },
+    { title: "Slack: Slack의 고급 AI 기능", desc: "Slack AI, Slackbot 및 엔터프라이즈 검색을 활용하여 업무 속도를 높이고 자동화하는 방법을 배우고, 관리자 안전장치를 통해 데이터를 안전하게 보호하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009da1CAA&language=en_US" },
+    { title: "슬랙: 채널 관리", desc: "명확한 명명 규칙, 소유권, 그리고 불필요한 정보를 제거하고 필요한 자료를 쉽게 찾을 수 있도록 정리하는 관행을 통해 확장 가능한 채널 전략을 구축하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009da2CAA&language=en_US" },
+    { title: "Slack: Enterprise+ 기능 개요", desc: "Slack AI 및 Slackbot부터 엔터프라이즈 검색 및 보안에 이르기까지 Enterprise+에 포함된 기능을 확인하고, 어떤 기능을 먼저 활성화하고 도입할지 선택하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009da3CAA&language=en_US" },
+    { title: "Slack: 생산성 향상을 위한 기능", desc: "캔버스 및 목록과 같은 주요 생산성 기능을 활용하여 팀 협업을 강화하고 일상적인 업무 흐름을 간소화하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009da5CAA&language=en_US" },
+    { title: "Slack: 워크플로 및 자동화 설정하기", desc: "워크플로 빌더의 노코드 및 AI 기능을 활용하여 반복적인 작업을 자동화하고, 거버넌스에 대한 지침을 받으면서 Slack을 도구와 연결하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009daCCAQ&language=en_US" },
+    { title: "슬랙: 슬랙봇", desc: "Slackbot을 스킬, 예약된 작업, Salesforce 및 캘린더와 같은 연결된 도구와 함께 활용하여 Slack을 벗어나지 않고 업무를 완료하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009da9CAA&language=en_US" },
+    { title: "Slack: Slackforce 활용 사례", desc: "Salesforce 레코드의 채널부터 Agentforce 인사이트에 이르기까지 Slack과 Salesforce가 어떻게 더 효과적으로 연동되는지 살펴보고, 시범 운영할 사용 사례를 선택하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009daACAQ&language=en_US" },
+    { title: "Slack: 외부 협업을 위한 Slack", desc: "게스트 액세스 또는 Slack Connect를 사용하여 외부 파트너와 협업하는 올바른 방법을 선택하여 승인 및 관리 체계를 설정하세요.", href: "https://help.salesforce.com/s/accelerator-view?id=aW1ed0000009da4CAA&language=en_US" }
+  ];
+
+  var SLACK_MARK =
+    '<svg viewBox="0 0 54 54" fill="none" aria-hidden="true">' +
+    '<path d="M19.712.133a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386h5.376V5.52A5.381 5.381 0 0 0 19.712.133m0 14.365H5.376A5.381 5.381 0 0 0 0 19.884a5.381 5.381 0 0 0 5.376 5.387h14.336a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386" fill="#36C5F0"/>' +
+    '<path d="M53.76 19.884a5.381 5.381 0 0 0-5.376-5.386 5.381 5.381 0 0 0-5.376 5.386v5.387h5.376a5.381 5.381 0 0 0 5.376-5.387m-14.336 0V5.52A5.381 5.381 0 0 0 34.048.133a5.381 5.381 0 0 0-5.376 5.387v14.364a5.381 5.381 0 0 0 5.376 5.387 5.381 5.381 0 0 0 5.376-5.387" fill="#2EB67D"/>' +
+    '<path d="M34.048 54a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386h-5.376v5.386A5.381 5.381 0 0 0 34.048 54m0-14.365h14.336a5.381 5.381 0 0 0 5.376-5.386 5.381 5.381 0 0 0-5.376-5.387H34.048a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386" fill="#ECB22E"/>' +
+    '<path d="M0 34.249a5.381 5.381 0 0 0 5.376 5.386 5.381 5.381 0 0 0 5.376-5.386v-5.387H5.376A5.381 5.381 0 0 0 0 34.249m14.336 0v14.364A5.381 5.381 0 0 0 19.712 54a5.381 5.381 0 0 0 5.376-5.387V34.249a5.381 5.381 0 0 0-5.376-5.387 5.381 5.381 0 0 0-5.376 5.387" fill="#E01E5A"/>' +
+    '</svg>';
+
+  var EXTERNAL_SVG = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>';
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // 일정표 렌더
+  var body = "";
+  SCHEDULE.forEach(function (r) {
+    var ent = r.plan === "ent";
+    var style = ent
+      ? "color:#7E57C2;background:rgba(126,87,194,0.1)"
+      : "color:#007a5a;background:rgba(0,122,90,0.1)";
+    body += "<tr>";
+    body += '<td class="wk">' + esc(r.week) + "</td>";
+    body += "<td>" + esc(r.day) + "</td>";
+    body += '<td class="session-cell"><span class="plan-badge" style="' + style + '">' + (ent ? "Ent+" : "Biz+") + "</span>" + esc(r.session) + "</td>";
+    body += "</tr>";
+  });
+  document.getElementById("scheduleBody").innerHTML = body;
+
+  // 카탈로그 렌더
+  var cat = "";
+  SESSIONS.forEach(function (s) {
+    cat += '<div class="scard">';
+    cat += '<div class="scard-top">' + SLACK_MARK + "<span>슬랙</span></div>";
+    cat += "<h4>" + esc(s.title) + "</h4>";
+    cat += "<p>" + esc(s.desc) + "</p>";
+    cat += '<a class="apply" href="' + esc(s.href) + '" target="_blank" rel="noopener noreferrer">세션 신청' + EXTERNAL_SVG + "</a>";
+    cat += "</div>";
+  });
+  document.getElementById("catalog").innerHTML = cat;
+
+  // iframe 높이 자동 맞춤
+  function fit() {
+    try {
+      if (window.frameElement) {
+        window.frameElement.style.minHeight = "0px";
+        window.frameElement.style.height = document.documentElement.scrollHeight + "px";
+      }
+    } catch (e) {}
+  }
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(document.body); }
+  fit();
+})();
+</script>
+</body>
+</html>

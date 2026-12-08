@@ -56,4 +56,6 @@
  
 * [**가이드 및 참고 링크**](videoguide.md)
 
+* [**Slack 지원**](coaching.md)
+
 * [**FAQ**](faq.md)
