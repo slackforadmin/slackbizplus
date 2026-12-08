@@ -1,11 +1,3 @@
-<!-- [테스트] 이 페이지만 본문 너비를 넓혀 우측 여백 줄이기.
-     전역(index.html .content max-width:900px)을 이 페이지에서만 덮어씁니다.
-     다른 페이지로 이동하면 Docsify가 본문을 교체하므로 이 스타일은 적용되지 않습니다. -->
-<style>
-  .content { max-width: 1400px !important; }
-  .markdown-section { max-width: 1400px !important; }
-</style>
-
 # 역할
 
 시스템 역할 종류를 확인하고, 멤버에게 역할을 할당할 수 있습니다.
