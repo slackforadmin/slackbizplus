@@ -142,43 +142,58 @@
           var HILITE = '\u0001';        // 하이라이트 자리표시자 (본문에 없을 문자)
           var HILITE_END = '\u0002';
 
+          function decodeEntities(s) {
+            var ta = document.createElement('textarea');
+            ta.innerHTML = s;
+            return ta.value;
+          }
+
           function stripTags(s) {
             return s
               .replace(/<style[\s\S]*?<\/style>/gi, ' ')
               .replace(/<script[\s\S]*?<\/script>/gi, ' ')
               .replace(/<!--[\s\S]*?-->/g, ' ')
-              .replace(/<[^>]+>/g, ' ')
-              // 스니펫이 태그 중간에서 잘릴 수 있음: 닫히지 않은 꼬리/머리 조각 제거.
-              // 예: "...관리할 수 있습니다. <img width=\"" (뒤가 잘려 닫는 > 없음)
-              .replace(/<[a-zA-Z\/][^<>]*$/g, ' ')   // 끝에서 잘린, 닫히지 않은 여는 태그
-              // 앞에서 잘린 태그 꼬리(여는 < 없이 속성 뒤 >로 끝남). 자연스러운
-              // "A > B" 텍스트를 지우지 않도록, > 이전에 = 나 따옴표가 있을 때만 제거.
-              .replace(/^[^<>]*["'=][^<>]*>/g, ' ');
+              .replace(/<[a-zA-Z!\/][^<>]*>/g, ' ')  // 완전한 태그
+              .replace(/<[a-zA-Z!\/][^<>]*$/g, ' ')  // 끝에서 잘린 여는 태그 (예: "<img width=\"")
+              .replace(/^[^<>]*>/g, ' ');             // 앞에서 잘린 태그 꼬리 (여는 < 없이 >로 끝)
+          }
+
+          function stripMdLinks(s) {
+            return s
+              .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')  // [텍스트](url) -> 텍스트
+              .replace(/\[([^\]]*)\]\([^)]*$/g, '$1')    // 끝에서 잘린 [텍스트](url...
+              .replace(/^[^\[\]]*?\)/, ' ')              // 앞에서 잘린 url) 꼬리
+              .replace(/https?:\/\/\S+/g, ' ')           // 벌거벗은 URL
+              .replace(/\]\([^)]*$/, ' ')                // 남은 "](url..." 꼬리
+              .replace(/[\[\]]/g, ' ');                  // 남은 대괄호
           }
 
           function cleanSnippet(el) {
             if (!el || el.getAttribute('data-sanitized') === '1') return;
             var html = el.innerHTML;
-            // 실제 태그도, 이스케이프된 소스(&lt;div&gt;)도 없으면 건너뜀
-            if (html.indexOf('<') === -1 && html.indexOf('&lt;') === -1) {
+            // 정제할 것이 없으면 건너뜀 (태그/이스케이프 소스/마크다운 링크 모두 없음)
+            if (html.indexOf('<') === -1 && html.indexOf('&') === -1 && html.indexOf('](') === -1) {
               el.setAttribute('data-sanitized', '1');
               return;
             }
             // 1) 검색어 하이라이트 태그를 자리표시자로 보존
-            html = html
+            var s = html
               .replace(/<em class="search-keyword">/gi, HILITE)
               .replace(/<\/em>/gi, HILITE_END);
-            // 2) 실제 태그 제거
-            html = stripTags(html);
-            // 3) 남은 텍스트를 실제 문자로 디코드 (이스케이프된 &lt;div style=...&gt; 등 포함)
-            var dec = document.createElement('textarea');
-            dec.innerHTML = html;
-            var text = dec.value;
-            // 4) 디코드로 드러난 태그를 다시 제거
-            text = stripTags(text).replace(/\s+/g, ' ').trim();
-            // 5) 표시용으로 재이스케이프한 뒤, 보존했던 하이라이트만 복원
+            // 2) 엔티티 1차 디코드 (이스케이프된 &lt;br&gt; 등을 실제 < > 로)
+            s = decodeEntities(s);
+            // 3) 스니펫 앞/뒤가 엔티티 중간에서 잘린 조각 제거 (예: "...t;br>"의 "t;")
+            s = s.replace(/^(?:[a-z]{1,6}|#\d{1,5});/i, ' ')
+                 .replace(/&(?:[a-z]{1,6}|#\d{1,5})?$/i, ' ');
+            // 4) 소스에 리터럴로 쓰인 &gt; &nbsp; 등 2차 디코드
+            s = decodeEntities(s);
+            // 5) 드러난 태그/마크다운 링크 제거
+            s = stripTags(s);
+            s = stripMdLinks(s);
+            s = s.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+            // 6) 표시용으로 재이스케이프한 뒤, 보존했던 하이라이트만 복원
             var tmp = document.createElement('div');
-            tmp.textContent = text;
+            tmp.textContent = s;
             var safe = tmp.innerHTML
               .split(HILITE).join('<em class="search-keyword">')
               .split(HILITE_END).join('</em>');
