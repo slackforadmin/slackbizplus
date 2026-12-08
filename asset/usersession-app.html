@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>사용자 세션</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: #24292e;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 2px 2px 28px; }
+
+  /* ---------- Overall progress summary (light doc style) ---------- */
+  .summary {
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    background: #fafbfc;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .summary-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .summary-title { font-weight: 700; color: #24292e; font-size: 15px; }
+  .summary-count { font-size: 13px; color: #57606a; font-weight: 600; }
+  .summary-count b { color: #1264a3; font-weight: 800; }
+  .bar { height: 8px; border-radius: 999px; background: #eaecef; overflow: hidden; }
+  .bar > span {
+    display: block; height: 100%; border-radius: 999px;
+    width: 0%;
+    background: #1264a3;
+    transition: width 0.45s ease;
+  }
+  .celebrate {
+    margin: 10px 0 0; font-size: 13px; font-weight: 700;
+    color: #1a7f37; display: none;
+  }
+
+  /* ---------- Topic cards (match <details> doc style) ---------- */
+  .topic {
+    margin-bottom: 10px;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .topic-head {
+    list-style: none;
+    padding: 15px 16px;
+    cursor: pointer;
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+  .topic-head::-webkit-details-marker { display: none; }
+  .caret {
+    width: 14px; height: 14px; flex-shrink: 0; color: #57606a;
+    transition: transform 0.2s;
+  }
+  .topic[open] .caret { transform: rotate(90deg); }
+  .topic-badge {
+    width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+    background: #eef2f6; color: #1264a3;
+  }
+  .topic-badge.done { background: #dafbe1; color: #1a7f37; }
+  .topic-badge svg { width: 15px; height: 15px; }
+  .topic-text { flex: 1; min-width: 0; }
+  .topic-title { font-weight: 700; color: #24292e; font-size: 15px; }
+  .topic-sub { font-size: 12.5px; color: #57606a; margin-top: 1px; }
+  .topic-count {
+    flex-shrink: 0; font-size: 12px; font-weight: 800;
+    padding: 3px 10px; border-radius: 999px;
+    background: #eef2f6; color: #57606a;
+  }
+  .topic-count.done { background: #dafbe1; color: #1a7f37; }
+
+  .topic-body { padding: 8px 16px 14px; background: #fff; border-top: 1px solid #e1e4e8; }
+
+  .vrow {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 2px;
+    border-top: 1px solid #f1f3f5;
+  }
+  .vrow:first-child { border-top: none; }
+  .check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #d0d7de; background: #fff;
+    flex-shrink: 0; cursor: pointer; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: transparent; transition: all 0.16s;
+  }
+  .check:hover { border-color: #1264a3; }
+  .check.done { background: #1a7f37; border-color: #1a7f37; color: #fff; }
+  .check svg { width: 13px; height: 13px; }
+  .vopen {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+    background: none; border: none; padding: 0; text-align: left;
+    cursor: pointer; font: inherit;
+  }
+  .vtitle {
+    flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #24292e;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .vtitle.done { color: #8c959f; text-decoration: line-through; }
+  .vchev { width: 15px; height: 15px; flex-shrink: 0; color: #afb8c1; transition: transform 0.2s; }
+  .vchev.open { transform: rotate(90deg); }
+
+  .player { padding: 2px 2px 10px; }
+  .player-frame {
+    width: 100%; max-width: 560px; aspect-ratio: 16 / 9;
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid #e1e4e8; box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    background: #000;
+  }
+  .player-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .mark-done {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: none; cursor: pointer; padding: 0;
+    font-size: 13px; font-weight: 700; color: #1264a3;
+  }
+  .mark-done:hover { text-decoration: underline; }
+  .mark-done svg { width: 14px; height: 14px; }
+
+  .reset-wrap { margin-top: 14px; }
+  .reset {
+    background: none; border: none; cursor: pointer; padding: 0;
+    font-size: 13px; color: #8c959f;
+  }
+  .reset:hover { color: #57606a; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="summary">
+    <div class="summary-top">
+      <span class="summary-title">전체 진행률</span>
+      <span class="summary-count"><b><span id="doneCount">0</span> / <span id="total">0</span></b> · <span id="pct">0</span>%</span>
+    </div>
+    <div class="bar"><span id="barFill"></span></div>
+    <p class="celebrate" id="celebrate">🎉 모든 세션을 완료했어요!</p>
+  </div>
+
+  <div id="topics"></div>
+
+  <div class="reset-wrap" id="resetWrap" style="display:none;">
+    <button class="reset" id="resetBtn" type="button">진행 상황 초기화</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var QUESTS = [
+    {
+      key: "basics", title: "기본기 다지기", subtitle: "처음 쓴다면 여기부터 — 화면·채널·소통",
+      videos: [
+        { id: "b1", title: "기본 화면 완전 정복 (처음 쓴다면?)", youtubeId: "ZwN3uqTftRg" },
+        { id: "b2", title: "채널 완전 정복 — 기초부터 운영 팁까지", youtubeId: "eB2IsMnsf1c" },
+        { id: "b3", title: "스레드 & 멘션으로 깔끔하게 소통하기", youtubeId: "2sLmoR_zwrU" },
+        { id: "b4", title: "섹션으로 사이드바 정리 + 다수 멤버 초대", youtubeId: "OhzOjEM8Z4s" }
+      ]
+    },
+    {
+      key: "tools", title: "검색 & 소통 도구", subtitle: "검색·허들·꿀팁으로 더 빠르게",
+      videos: [
+        { id: "t1", title: "검색 완전 정복 — 파일 내용·AI 검색까지", youtubeId: "AZjAe-FWEhA" },
+        { id: "t2", title: "허들 완전 정복 — 바로 소통 + AI 요약", youtubeId: "OY_bf3RbUfU" },
+        { id: "t3", title: "꿀팁 모음 — 나중에·환경설정·VIP", youtubeId: "PDNi3wM5VcA" }
+      ]
+    },
+    {
+      key: "canvas", title: "캔버스", subtitle: "Slack 안에서 문서 작성·공유 (2편)",
+      videos: [
+        { id: "c1", title: "캔버스 완전 정복 — 문서 작성 & 팀 공유", youtubeId: "WUCOb-wEqlA" },
+        { id: "c2", title: "캔버스 권한 설정 (필수!) 🚨", youtubeId: "4i3YnqB1Iho" }
+      ]
+    },
+    {
+      key: "list", title: "리스트", subtitle: "엑셀 없이 업무 현황 관리 (2편)",
+      videos: [
+        { id: "l1", title: "리스트 완전 정복 — 업무 현황 한눈에", youtubeId: "bvFYCuCNl8s" },
+        { id: "l2", title: "리스트 칸반 보드로 프로젝트 관리", youtubeId: "juX0ePr63QU" }
+      ]
+    },
+    {
+      key: "workflow", title: "워크플로우 자동화", subtitle: "코딩 없이 업무 자동화 (5편)",
+      videos: [
+        { id: "w1", title: "워크플로우로 업무 자동화 (비개발자도 OK)", youtubeId: "xFENsqtvRIU" },
+        { id: "w2", title: "전자 결재 워크플로우 5분 완성", youtubeId: "WfFYVn282tk" },
+        { id: "w3", title: "구글 시트 업데이트 — 올바른 설정 방법", youtubeId: "a1wZw_uEUFE" },
+        { id: "w4", title: "신입사원 온보딩 자동화", youtubeId: "qoBvRbNUnxw" },
+        { id: "w5", title: "'이 단어' 올라오면 자동 비상대책방 만들기", youtubeId: "OkPQ3fJGHr4" }
+      ]
+    },
+    {
+      key: "ai", title: "AI 활용", subtitle: "Slack AI로 요약·검색·어시스턴트 (3편)",
+      videos: [
+        { id: "a1", title: "AI 기능 완전 정복 — 채널 요약·허들 노트", youtubeId: "GYIxQ3LaD9A" },
+        { id: "a2", title: "AI 검색 — 메시지 설명·캔버스 AI·Enterprise Search", youtubeId: "3JupKoYPVTo" },
+        { id: "a3", title: "슬랙봇 완전 정복 — 나만의 AI 어시스턴트", youtubeId: "34yFwOZWgPE" }
+      ]
+    }
+  ];
+
+  var STORAGE_KEY = "slackbizplus-user-session-progress-v1";
+
+  var CHECK_SVG = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+  var CHEV_SVG = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>';
+
+  var allIds = [];
+  QUESTS.forEach(function (q) { q.videos.forEach(function (v) { allIds.push(v.id); }); });
+
+  var done = {};
+  try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) done = JSON.parse(raw) || {}; } catch (e) {}
+
+  var openVideo = null;
+  // 열려있는 주제(아코디언) 상태 기억 — 리렌더 시 유지
+  var openTopics = {};
+
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); } catch (e) {} }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function fit() {
+    try {
+      if (window.frameElement) {
+        window.frameElement.style.minHeight = "0px";
+        window.frameElement.style.height = document.documentElement.scrollHeight + "px";
+      }
+    } catch (e) {}
+  }
+
+  var topicsEl = document.getElementById("topics");
+
+  function render() {
+    var doneCount = allIds.filter(function (id) { return done[id]; }).length;
+    var total = allIds.length;
+    var pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+    document.getElementById("doneCount").textContent = doneCount;
+    document.getElementById("total").textContent = total;
+    document.getElementById("pct").textContent = pct;
+    document.getElementById("barFill").style.width = pct + "%";
+    document.getElementById("celebrate").style.display = (pct === 100 && total > 0) ? "block" : "none";
+    document.getElementById("resetWrap").style.display = doneCount > 0 ? "block" : "none";
+
+    var html = "";
+    QUESTS.forEach(function (q, qi) {
+      var qDone = q.videos.filter(function (v) { return done[v.id]; }).length;
+      var qComplete = qDone === q.videos.length;
+      var isOpenTopic = !!openTopics[q.key];
+
+      html += '<details class="topic" data-topic="' + q.key + '"' + (isOpenTopic ? " open" : "") + ">";
+      html += '<summary class="topic-head">';
+      html += '<span class="caret">' + CHEV_SVG + "</span>";
+      html += '<span class="topic-badge' + (qComplete ? " done" : "") + '">' + (qComplete ? CHECK_SVG : (qi + 1)) + "</span>";
+      html += '<span class="topic-text"><span class="topic-title">' + esc(q.title) + '</span><span class="topic-sub">' + esc(q.subtitle) + "</span></span>";
+      html += '<span class="topic-count' + (qComplete ? " done" : "") + '">' + qDone + "/" + q.videos.length + "</span>";
+      html += "</summary>";
+
+      html += '<div class="topic-body">';
+      q.videos.forEach(function (v) {
+        var isOpen = openVideo === v.id;
+        var isDone = !!done[v.id];
+        html += '<div class="vrow">';
+        html += '<button type="button" class="check' + (isDone ? " done" : "") + '" data-toggle="' + v.id + '" aria-label="' + (isDone ? "완료 해제" : "완료 표시") + '">' + CHECK_SVG + "</button>";
+        html += '<button type="button" class="vopen" data-open="' + v.id + '"><span class="vtitle' + (isDone ? " done" : "") + '">' + esc(v.title) + '</span><span class="vchev' + (isOpen ? " open" : "") + '">' + CHEV_SVG + "</span></button>";
+        html += "</div>";
+        if (isOpen) {
+          html += '<div class="player"><div class="player-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(v.youtubeId) + '?rel=0" title="' + esc(v.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+          if (!isDone) {
+            html += '<button type="button" class="mark-done" data-toggle="' + v.id + '">' + CHECK_SVG + "다 봤어요 · 완료 표시</button>";
+          }
+          html += "</div>";
+        }
+      });
+      html += "</div>";
+      html += "</details>";
+    });
+
+    topicsEl.innerHTML = html;
+    requestAnimationFrame(fit);
+  }
+
+  // 주제 펼침/접힘 상태 추적 (네이티브 details toggle)
+  topicsEl.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (d && d.classList && d.classList.contains("topic")) {
+      openTopics[d.getAttribute("data-topic")] = d.open;
+      requestAnimationFrame(fit);
+    }
+  }, true);
+
+  topicsEl.addEventListener("click", function (e) {
+    var toggleBtn = e.target.closest ? e.target.closest("[data-toggle]") : null;
+    var openBtn = e.target.closest ? e.target.closest("[data-open]") : null;
+    if (toggleBtn) {
+      e.preventDefault();
+      var tid = toggleBtn.getAttribute("data-toggle");
+      done[tid] = !done[tid];
+      save();
+      render();
+      return;
+    }
+    if (openBtn) {
+      e.preventDefault();
+      var oid = openBtn.getAttribute("data-open");
+      openVideo = (openVideo === oid) ? null : oid;
+      render();
+    }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    done = {}; save(); render();
+  });
+
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(document.body); }
+
+  render();
+  fit();
+})();
+</script>
+</body>
+</html>
