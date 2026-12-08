@@ -230,8 +230,10 @@
   try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) done = JSON.parse(raw) || {}; } catch (e) {}
 
   var openVideo = null;
-  // 열려있는 주제(아코디언) 상태 기억 — 리렌더 시 유지
+  // 열려있는 주제(아코디언) 상태 기억 — 리렌더 시 유지.
+  // 원래 참조 화면처럼 각 주제는 기본으로 펼쳐진 상태로 시작한다.
   var openTopics = {};
+  QUESTS.forEach(function (q) { openTopics[q.key] = true; });
 
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); } catch (e) {} }
 
